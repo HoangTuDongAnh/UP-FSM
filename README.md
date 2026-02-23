@@ -1,32 +1,122 @@
-# HTDA Framework Template (UPM)
+# UP-FSM
 
-This repository is a **Unity Package Manager (UPM) template** for creating new HTDA Framework modules.
+Flexible, lightweight Finite State Machine framework for Unity.
 
-## Quick start
+UP-FSM cung cấp một hệ thống FSM thuần C# dễ mở rộng, tối ưu và phù hợp
+cho: - Player logic - Enemy AI - Game flow (Menu → Gameplay → Pause →
+End) - UI state handling
 
-1. Copy this folder as a new repository (recommended repo name: `HTDA-Framework-<ModuleName>`).
-2. Run the wizard:
+------------------------------------------------------------------------
 
-```bash
-python Tools/setup_wizard.py
+## ✨ Features
+
+-   Pure C# FSM core
+-   IState (Enter / Exit / Tick)
+-   StateMachine với ChangeState & CurrentState
+-   StateContext (blackboard data)
+-   Transition với Priority
+-   Any-State (Global transitions)
+-   Unity MonoStateMachineRunner (Update / FixedUpdate / Manual)
+-   Optional integration với UP-Events (StateChanged)
+
+------------------------------------------------------------------------
+
+## 🚀 Quick Start
+
+### 1️⃣ Define State IDs
+
+``` csharp
+public static class EnemyStates
+{
+    public const int Patrol = 0;
+    public const int Chase = 1;
+    public const int Attack = 2;
+}
 ```
 
-3. The wizard will:
-- rename package id (com.htda.framework.<suffix>)
-- rename assemblies and namespaces (HTDA.Framework.<ModuleName>)
-- optionally remove Runtime or Editor parts based on package type
+------------------------------------------------------------------------
 
-## Conventions
+### 2️⃣ Create States
 
-- Package id: com.htda.framework.<suffix> (e.g. core, editor.tools, patterns.pooling)
+``` csharp
+public class PatrolState : IState
+{
+    public void Enter(IStateContext ctx) { }
+    public void Exit(IStateContext ctx) { }
+    public void Tick(IStateContext ctx, float dt) { }
+}
+```
 
-- Assembly: HTDA.Framework.<ModuleName> and HTDA.Framework.<ModuleName>.Editor
+------------------------------------------------------------------------
 
-- Namespace root: HTDA.Framework.<ModuleName>
+### 3️⃣ Build State Machine
 
-## Notes
+``` csharp
+machine.AddState(EnemyStates.Patrol, new PatrolState());
+machine.AddState(EnemyStates.Chase, new ChaseState());
 
-- Keep Core packages small and stable.
+machine.AddTransition(new Transition(
+    EnemyStates.Patrol,
+    EnemyStates.Chase,
+    ctx => ctx.Get<float>("Distance") < 5f,
+    priority: 10));
 
-- Move optional utilities/patterns/extensions into separate modules.
+machine.SetInitial(EnemyStates.Patrol);
+machine.Build();
+```
 
+------------------------------------------------------------------------
+
+## 🔄 Any-State Transition
+
+``` csharp
+machine.AddAnyTransition(
+    EnemyStates.Attack,
+    ctx => ctx.Get<bool>("ShouldAttack"),
+    priority: 100);
+```
+
+------------------------------------------------------------------------
+
+## 🎮 Unity Runner
+
+Kế thừa MonoStateMachineRunner:
+
+``` csharp
+public class EnemyBrain : MonoStateMachineRunner
+{
+    protected override void Build(StateMachine m)
+    {
+        // Add states & transitions here
+    }
+}
+```
+
+Chọn UpdateMode trong Inspector: - Update - FixedUpdate - Manual
+
+------------------------------------------------------------------------
+
+## 🔔 StateChanged Event
+
+``` csharp
+machine.OnStateChanged += e =>
+{
+    Debug.Log($"State changed: {e.From} → {e.To}");
+};
+```
+
+Có thể bridge sang UP-Events nếu cần.
+
+------------------------------------------------------------------------
+
+## 📌 Dependency
+
+Depends on: - UP-Core
+
+Optional integration: - UP-Events
+
+------------------------------------------------------------------------
+
+## 📄 Version
+
+v1.0.0 -- Production-ready FSM with priority & Any-State support

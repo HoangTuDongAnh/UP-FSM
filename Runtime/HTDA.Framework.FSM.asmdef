@@ -1,6 +1,6 @@
 {
-  "name": "HTDA.Framework.Template",
-  "rootNamespace": "HTDA.Framework.Template",
+  "name": "HTDA.Framework.FSM",
+  "rootNamespace": "HTDA.Framework.FSM",
   "references": [],
   "includePlatforms": [],
   "excludePlatforms": [],

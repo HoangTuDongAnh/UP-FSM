@@ -1,8 +1,8 @@
 {
-  "name": "HTDA.Framework.Template.Tests",
-  "rootNamespace": "HTDA.Framework.Template.Tests",
+  "name": "HTDA.Framework.FSM.Tests",
+  "rootNamespace": "HTDA.Framework.FSM.Tests",
   "references": [
-    "HTDA.Framework.Template"
+    "HTDA.Framework.FSM"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

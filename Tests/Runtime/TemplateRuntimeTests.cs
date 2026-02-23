@@ -1,13 +1,13 @@
 using NUnit.Framework;
 
-namespace HTDA.Framework.Template.Tests
+namespace HTDA.Framework.FSM.Tests
 {
     public class TemplateRuntimeTests
     {
         [Test]
         public void PackageInfo_Name_IsNotEmpty()
         {
-            Assert.IsFalse(string.IsNullOrEmpty(HTDA.Framework.Template.PackageInfo.Name));
+            Assert.IsFalse(string.IsNullOrEmpty(HTDA.Framework.FSM.PackageInfo.Name));
         }
     }
 }
