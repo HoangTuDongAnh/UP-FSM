@@ -1,100 +1,36 @@
-# UP-FSM -- Technical Documentation
+# UP-FSM – Documentation
 
-## 1. Architecture Overview
+## 1. Execution order
 
-UP-FSM gồm 2 tầng:
+Tick:
+1) Evaluate Any-State transitions (priority desc)
+2) Evaluate local transitions (priority desc)
+3) Tick current state
 
-### Core Layer
+First matched transition sẽ được fire.
 
--   IState
--   StateMachine
--   Transition
--   StateContext
--   StateChanged
+## 2. Transition priority
 
-### Unity Layer
+- `Priority` càng cao càng được check trước.
+- Transitions được sort trong `Build()` (khuyến nghị gọi một lần sau khi wiring).
 
--   MonoStateMachineRunner
--   RunnerUpdateMode
+## 3. StateContext
 
-------------------------------------------------------------------------
+Blackboard key/value:
 
-## 2. Transition System
-
-Transition gồm: - From - To - Condition (Func\<IStateContext, bool\>) -
-Priority
-
-Higher Priority → được evaluate trước.
-
-Transitions được sort 1 lần trong Build().
-
-------------------------------------------------------------------------
-
-## 3. Any-State (Global Transition)
-
-Transition.AnyState cho phép chuyển state từ bất kỳ state hiện tại nào.
-
-Phù hợp cho: - Dead state - Stunned - Pause - Global interrupt
-
-------------------------------------------------------------------------
-
-## 4. Execution Order
-
-Tick flow:
-
-1.  Evaluate Any-State transitions
-2.  Evaluate local transitions
-3.  Tick current state
-
-Chỉ transition đầu tiên thỏa điều kiện sẽ được fire.
-
-------------------------------------------------------------------------
-
-## 5. Performance Considerations
-
--   Không dùng LINQ
--   Không alloc trong Tick
--   Transition list được sort 1 lần
--   Dictionary lookup O(1)
-
-------------------------------------------------------------------------
-
-## 6. StateContext
-
-StateContext hoạt động như blackboard.
-
-Lưu trữ key-value:
-
-``` csharp
-ctx.Set("Distance", 3.2f);
-float d = ctx.Get<float>("Distance");
+```csharp
+ctx.Set("dist", 3.2f);
+var d = ctx.Get<float>("dist");
 ```
 
-------------------------------------------------------------------------
+## 4. Unity runner
 
-## 7. Unity Runner Lifecycle
+`MonoStateMachineRunner`:
+- chọn Update / FixedUpdate / Manual
+- hỗ trợ Start/Stop (tuỳ bản bạn đang dùng)
+- nơi phù hợp để Build() và set initial state
 
-MonoStateMachineRunner:
+## 5. Integration với UP-Events
 
--   autoStart
--   stopOnDisable
--   Update / FixedUpdate / Manual
-
-Machine.Build() được gọi trong Awake().
-
-------------------------------------------------------------------------
-
-## 8. Integration Suggestions
-
-UP-Events: Bridge StateChanged sang EventBus.
-
-UP-Pooling: FSM state có thể spawn/despawn object.
-
-UP-SceneFlow: Dùng FSM cho GameFlow.
-
-------------------------------------------------------------------------
-
-## 9. Version History
-
-v1.0.0 - Priority transitions - Any-State support - Optimized tick
-execution - Unity runner with lifecycle control
+FSM không bắt buộc phụ thuộc UP-Events:
+- Dùng `OnStateChanged += e => bus.Publish(e);`

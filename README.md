@@ -1,122 +1,30 @@
-# UP-FSM
+# UP-FSM (HTDA.Framework.FSM)
 
-Flexible, lightweight Finite State Machine framework for Unity.
+FSM thuần C# + Unity runner, đủ linh hoạt cho player/enemy/gameflow.
 
-UP-FSM cung cấp một hệ thống FSM thuần C# dễ mở rộng, tối ưu và phù hợp
-cho: - Player logic - Enemy AI - Game flow (Menu → Gameplay → Pause →
-End) - UI state handling
+## Features
 
-------------------------------------------------------------------------
+- `IState` (Enter/Exit/Tick)
+- `StateContext` (blackboard)
+- `Transition`:
+    - Priority
+    - Any-State (global transitions)
+- `StateMachine`:
+    - `SetInitial`, `ChangeState`, `Tick`
+    - `OnStateChanged` callback (bridge sang UP-Events nếu muốn)
+- Unity: `MonoStateMachineRunner` (Update/Fixed/Manual)
 
-## ✨ Features
+## Quick start
 
--   Pure C# FSM core
--   IState (Enter / Exit / Tick)
--   StateMachine với ChangeState & CurrentState
--   StateContext (blackboard data)
--   Transition với Priority
--   Any-State (Global transitions)
--   Unity MonoStateMachineRunner (Update / FixedUpdate / Manual)
--   Optional integration với UP-Events (StateChanged)
+```csharp
+m.AddState(States.Patrol, new Patrol());
+m.AddState(States.Chase, new Chase());
 
-------------------------------------------------------------------------
+m.AddTransition(new Transition(States.Patrol, States.Chase,
+    ctx => ctx.Get<float>("dist") < 5f, priority: 10));
 
-## 🚀 Quick Start
+m.AddAnyTransition(States.Dead, ctx => ctx.Get<bool>("dead"), priority: 100);
 
-### 1️⃣ Define State IDs
-
-``` csharp
-public static class EnemyStates
-{
-    public const int Patrol = 0;
-    public const int Chase = 1;
-    public const int Attack = 2;
-}
+m.SetInitial(States.Patrol);
+m.Build();
 ```
-
-------------------------------------------------------------------------
-
-### 2️⃣ Create States
-
-``` csharp
-public class PatrolState : IState
-{
-    public void Enter(IStateContext ctx) { }
-    public void Exit(IStateContext ctx) { }
-    public void Tick(IStateContext ctx, float dt) { }
-}
-```
-
-------------------------------------------------------------------------
-
-### 3️⃣ Build State Machine
-
-``` csharp
-machine.AddState(EnemyStates.Patrol, new PatrolState());
-machine.AddState(EnemyStates.Chase, new ChaseState());
-
-machine.AddTransition(new Transition(
-    EnemyStates.Patrol,
-    EnemyStates.Chase,
-    ctx => ctx.Get<float>("Distance") < 5f,
-    priority: 10));
-
-machine.SetInitial(EnemyStates.Patrol);
-machine.Build();
-```
-
-------------------------------------------------------------------------
-
-## 🔄 Any-State Transition
-
-``` csharp
-machine.AddAnyTransition(
-    EnemyStates.Attack,
-    ctx => ctx.Get<bool>("ShouldAttack"),
-    priority: 100);
-```
-
-------------------------------------------------------------------------
-
-## 🎮 Unity Runner
-
-Kế thừa MonoStateMachineRunner:
-
-``` csharp
-public class EnemyBrain : MonoStateMachineRunner
-{
-    protected override void Build(StateMachine m)
-    {
-        // Add states & transitions here
-    }
-}
-```
-
-Chọn UpdateMode trong Inspector: - Update - FixedUpdate - Manual
-
-------------------------------------------------------------------------
-
-## 🔔 StateChanged Event
-
-``` csharp
-machine.OnStateChanged += e =>
-{
-    Debug.Log($"State changed: {e.From} → {e.To}");
-};
-```
-
-Có thể bridge sang UP-Events nếu cần.
-
-------------------------------------------------------------------------
-
-## 📌 Dependency
-
-Depends on: - UP-Core
-
-Optional integration: - UP-Events
-
-------------------------------------------------------------------------
-
-## 📄 Version
-
-v1.0.0 -- Production-ready FSM with priority & Any-State support
